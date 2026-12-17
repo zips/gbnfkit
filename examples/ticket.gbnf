@@ -1,0 +1,15 @@
+root ::= "{" ws "\"category\"" ws ":" ws ("\"billing\"" | "\"bug\"" | "\"account\"" | "\"feature request\"" | "\"other\"") ws "," ws "\"priority\"" ws ":" ws natural "," ws "\"summary\"" ws ":" ws "\"" char{0,200} "\"" ws "," ws "\"needs_human\"" ws ":" ws boolean ("," ws "\"customer\"" ws ":" ws customer)? ("," ws "\"steps\"" ws ":" ws steps)? ("," ws "\"due\"" ws ":" ws date)? ("," ws "\"refund\"" ws ":" ws (number | null))? "}" ws
+customer ::= "{" ws "\"id\"" ws ":" ws uuid ("," ws "\"plan\"" ws ":" ws ("\"free\"" | "\"pro\"" | "\"team\"") ws)? "}" ws
+steps ::= "[" ws string ("," ws string){0,4} "]" ws
+ws ::= | " " | "\n" [ \t]{0,20}
+string ::= "\"" char* "\"" ws
+char ::= [^"\\\x7F\x00-\x1F] | "\\" (["\\/bfnrt] | "u" [0-9a-fA-F]{4})
+number ::= "-"? integral ("." [0-9]{1,16})? ([eE] [-+]? [0-9]{1,3})? ws
+natural ::= integral ws
+integral ::= "0" | [1-9] [0-9]{0,15}
+boolean ::= ("true" | "false") ws
+null ::= "null" ws
+date ::= "\"" date-part "\"" ws
+date-part ::= [0-9]{4} "-" ("0" [1-9] | "1" [0-2]) "-" ("0" [1-9] | [12] [0-9] | "3" [01])
+uuid ::= "\"" hex{8} "-" hex{4} "-" hex{4} "-" hex{4} "-" hex{12} "\"" ws
+hex ::= [0-9a-fA-F]
