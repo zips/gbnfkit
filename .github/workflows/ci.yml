@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: GHC ${{ matrix.ghc }} on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, ghc: '9.4' }
+          - { os: ubuntu-latest, ghc: '9.6' }
+          - { os: ubuntu-latest, ghc: '9.8' }
+          - { os: ubuntu-latest, ghc: '9.10' }
+          - { os: windows-latest, ghc: '9.6' }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: haskell-actions/setup@v2
+        with:
+          ghc-version: ${{ matrix.ghc }}
+          cabal-version: latest
+      - run: cabal update
+      - run: cabal build all --enable-tests
+      - run: cabal test --test-show-details=direct
+      - name: Every command on the sample files
+        shell: bash
+        run: |
+          gbnfkit() { cabal run -v0 gbnfkit -- "$@"; }
+          gbnfkit check grammars/json.gbnf
+          if gbnfkit check grammars/broken.gbnf; then echo "broken.gbnf should fail"; exit 1; fi
+          gbnfkit test grammars/json.gbnf '{"a": [1, 2.5, true, null]}'
+          if gbnfkit test grammars/json.gbnf '{"a": 1,}'; then echo "should not match"; exit 1; fi
+          gbnfkit from-schema examples/ticket.schema.json -o generated.gbnf
+          diff --strip-trailing-cr generated.gbnf examples/ticket.gbnf
+          gbnfkit test examples/ticket.gbnf --cases examples/ticket-cases.txt
