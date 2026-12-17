@@ -1,0 +1,14 @@
+# A grammar with the mistakes gbnfkit catches. Try: gbnfkit check grammars/broken.gbnf
+root ::= answer
+
+answer ::= "Answer: " sentance ws "Sources: " list ws "Confidence: " level
+
+sentence ::= word (" " word)* "."
+word ::= [a-zA-Z]+
+
+level ::= "low" | "medium" | "high"
+
+list ::= list "," item | item
+item ::= [0-9]+
+
+ws ::= [ \t\n]*
