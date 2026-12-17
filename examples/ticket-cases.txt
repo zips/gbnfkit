@@ -1,0 +1,12 @@
+# Instances that fit the schema
++ {"category": "bug", "priority": 2, "summary": "App crashes on login", "needs_human": false}
++ {"category":"billing","priority":1,"summary":"Charged twice","needs_human":true,"customer":{"id":"3f2b9c1e-8a4d-4f6e-9b2a-1c3d5e7f9a0b","plan":"pro"},"steps":["Open invoices","Compare"],"due":"2026-12-31","refund":19.99}
++ {"category": "other", "priority": 4, "summary": "", "needs_human": false, "refund": null}
+# Instances that do not
+- {"category": "urgent", "priority": 2, "summary": "x", "needs_human": false}
+- {"category": "bug", "priority": 2, "summary": "x"}
+- {"category": "bug", "priority": -1, "summary": "x", "needs_human": false}
+- {"category": "bug", "priority": 2, "summary": "x", "needs_human": false, "steps": []}
+- {"category": "bug", "priority": 2, "summary": "x", "needs_human": false, "due": "2026-13-01"}
+- {"category": "bug", "priority": 2, "summary": "x", "needs_human": false, "extra": 1}
+- {"category": "bug", "priority": 2, "summary": "x", "needs_human": false, "customer": {"plan": "pro"}}
