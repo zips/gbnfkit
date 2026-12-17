@@ -1,0 +1,45 @@
+cabal-version:      2.4
+name:               gbnfkit
+version:            0.1.0
+synopsis:           Check, test and generate GBNF grammars for llama.cpp
+description:
+  Finds what llama.cpp would reject in a grammar, or what would let a model
+  loop forever; tests text against a grammar and shows where it stops
+  matching; and writes grammars from JSON Schema. Uses only the libraries
+  that come with GHC.
+homepage:           https://github.com/zips/gbnfkit
+bug-reports:        https://github.com/zips/gbnfkit/issues
+license:            MIT
+license-file:       LICENSE
+author:             zips
+maintainer:         zips@users.noreply.github.com
+category:           Text, AI
+build-type:         Simple
+extra-doc-files:    README.md
+extra-source-files: grammars/*.gbnf, examples/*.json, examples/*.txt
+tested-with:        GHC == 9.4.8, GHC == 9.6.6, GHC == 9.8.4, GHC == 9.10.1
+
+common shared
+  default-language: GHC2021
+  ghc-options:      -Wall
+  build-depends:    base >= 4.16 && < 5, containers >= 0.6 && < 0.8
+
+library
+  import:           shared
+  hs-source-dirs:   src
+  exposed-modules:  Gbnf.Syntax, Gbnf.Parse, Gbnf.Lint, Gbnf.Match, Gbnf.Json, Gbnf.Schema
+  build-depends:    array >= 0.5 && < 0.6, parsec >= 3.1 && < 3.2, transformers >= 0.5 && < 0.7
+
+executable gbnfkit
+  import:           shared
+  hs-source-dirs:   app
+  main-is:          Main.hs
+  build-depends:    gbnfkit
+  ghc-options:      -O1
+
+test-suite tests
+  import:           shared
+  type:             exitcode-stdio-1.0
+  hs-source-dirs:   test
+  main-is:          Main.hs
+  build-depends:    gbnfkit
